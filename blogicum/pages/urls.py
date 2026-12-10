@@ -1,3 +1,5 @@
+"""Настройка маршрутов URL приложения статических страниц."""
+
 from . import views
 from django.urls import path
 

@@ -1,60 +1,50 @@
+"""View-функции для отображения страниц приложения блога."""
+
 from django.shortcuts import render, get_object_or_404
 from django.http import Http404
-from django.utils import timezone
-from blog.models import Post, Category
+from blog.models import Category
+from blog.querysets import get_published_posts, get_category_posts
 
 POSTS_PER_PAGE = 5
 
 
-def get_published_posts():
-    return Post.objects.filter(
-        pub_date__lte=timezone.now(),
-        is_published=True,
-        category__is_published=True
-    )
-
-
 def index(request):
-    template_name = 'blog/index.html'
+    """Отображает главную страницу со списком публикаций."""
     post = get_published_posts()
     context = {
         'post': post[:POSTS_PER_PAGE],
     }
-    return render(request, template_name, context)
+    return render(request, 'blog/index.html', context)
 
 
-def post_detail(request, id):
-    template_name = 'blog/detail.html'
+def post_detail(request, post_id):
+    """Отображает страницу с подробной информацией о публикации."""
     post = get_object_or_404(
         get_published_posts(),
-        pk=id
+        pk=post_id
     )
 
     context = {
         'post': post,
     }
 
-    return render(request, template_name, context)
+    return render(request, 'blog/detail.html', context)
 
 
 def category_posts(request, category_slug):
-    template_name = 'blog/category.html'
+    """Отображает страницу с публикациями выбранной категории."""
     try:
         category = Category.objects.get(slug=category_slug)
-    except Category.DoesNotExist:
-        raise Http404('Категория не найдена')
+    except Category.DoesNotExist as err:
+        raise Http404('Категория не найдена') from err
 
     if not category.is_published:
         raise Http404('Категория не опубликована')
 
-    post = Post.objects.filter(
-        category=category,
-        is_published=True,
-        pub_date__lte=timezone.now()
-    )
+    post = get_category_posts(category)
 
     context = {
         'category': category,
         'post': post
     }
-    return render(request, template_name, context)
+    return render(request, 'blog/category.html', context)

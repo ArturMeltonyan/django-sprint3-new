@@ -1,3 +1,5 @@
+"""Модели данных приложения блога."""
+
 from django.db import models
 from django.contrib.auth import get_user_model
 
@@ -21,6 +23,8 @@ class PublishedModel(models.Model):
 
 
 class Category(PublishedModel):
+    """Модель категории публикаций."""
+
     title = models.CharField('Заголовок', max_length=CHARACTER_LIMIT)
     description = models.TextField('Описание')
     slug = models.SlugField(
@@ -41,6 +45,8 @@ class Category(PublishedModel):
 
 
 class Location(PublishedModel):
+    """Модель местоположения публикации."""
+
     name = models.CharField('Название места', max_length=CHARACTER_LIMIT)
 
     class Meta(PublishedModel.Meta):
@@ -52,20 +58,27 @@ class Location(PublishedModel):
 
 
 class Post(PublishedModel):
+    """Модель публикации."""
+
     author = models.ForeignKey(
-        User, on_delete=models.CASCADE, verbose_name='Автор публикации'
+        User,
+        on_delete=models.CASCADE,
+        related_name='posts',
+        verbose_name='Автор публикации'
     )
     location = models.ForeignKey(
         Location,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
+        related_name='posts',
         verbose_name='Местоположение'
     )
     category = models.ForeignKey(
         Category,
         on_delete=models.SET_NULL,
         null=True,
+        related_name='posts',
         verbose_name='Категория'
     )
     title = models.CharField('Заголовок', max_length=CHARACTER_LIMIT)

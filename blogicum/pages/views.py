@@ -1,3 +1,5 @@
+"""View-функции для отображения статических страниц сайта."""
+
 from django.shortcuts import render
 
 

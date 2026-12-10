@@ -1,3 +1,5 @@
+"""Настройка административной панели приложения блога."""
+
 from django.contrib import admin
 from blog.models import Category, Location, Post
 
